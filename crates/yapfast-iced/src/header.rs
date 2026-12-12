@@ -219,7 +219,7 @@ pub const MEMBERS_MIN_WINDOW: f32 = 1000.0;
 
 /// Whether the member list needs its compact strip and hover overlay.
 pub fn members_narrow(app: &App) -> bool {
-    app.window.width < MEMBERS_MIN_WINDOW
+    app.window.width < MEMBERS_MIN_WINDOW && app.layout.folds.members.is_none()
 }
 
 /// Whether the member list is available to show beside or over the timeline.
