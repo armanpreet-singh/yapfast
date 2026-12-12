@@ -316,12 +316,20 @@ pub fn conversation(app: &App) -> Element<'_, Message> {
     let members_side = package_layout
         .and_then(|layout| layout.members)
         .unwrap_or(MembersSide::Right);
+    let narrow_members = crate::header::members_narrow(app);
     let mut members = (crate::header::members_shown(app) && members_side != MembersSide::Hidden)
         .then(|| {
+            // A narrow window keeps only the avatar strip in the row. Its
+            // full list opens over the chat while the strip is hovered.
+            let view = if narrow_members {
+                crate::members::narrow_strip_view(&app.roster, app.ctx())
+            } else {
+                crate::members::view(&app.roster, app.ctx())
+            };
             // A theme's box frame around the list keeps the list's width.
             let members = crate::theme_art::surface(
                 container(crate::theme_chrome::boxed(
-                    crate::members::view(&app.roster, app.ctx()),
+                    view,
                     app.ctx(),
                     yapfast_core::themes::chrome::Pane::Members,
                     "members",
@@ -431,32 +439,77 @@ pub fn conversation(app: &App) -> Element<'_, Message> {
         let header = see_through_ground(app, header);
         whole = whole.push(header).push(line);
     }
-    // A plugin's fold of the member list, unrolled over the chat from the
-    // right edge, with the theme's shadow.
-    let body: Element<'_, Message> = match app.layout.folds.members.as_ref() {
-        Some(fold)
-            if fold.overlays()
-                && crate::header::members_shown(app)
-                && members_side == MembersSide::Right =>
-        {
-            let list = crate::pane_fold::unrolled(
+    // A narrow window's full member list overlays the conversation instead
+    // of taking another 265 px from it. The strip remains docked at its edge.
+    let body: Element<'_, Message> = if narrow_members
+        && app.roster.collapsed_open
+        && crate::header::members_shown(app)
+        && members_side != MembersSide::Hidden
+    {
+        let list = crate::theme_art::surface(
+            container(crate::theme_chrome::boxed(
+                crate::members::narrow_overlay_view(&app.roster, app.ctx()),
                 app.ctx(),
-                crate::members::unrolled_view(&app.roster, app.ctx()),
-                crate::pane_fold::Pane::Members,
-                crate::members::width(&app.layout, &app.theme),
-            );
-            iced::widget::stack![
-                body.width(Length::Fill).height(Length::Fill),
-                iced::widget::container(list)
-                    .width(Length::Fill)
-                    .height(Length::Fill)
-                    .align_x(Alignment::End)
-            ]
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .into()
+                yapfast_core::themes::chrome::Pane::Members,
+                "members",
+                Some(app.ctx().header.members_n as usize),
+            ))
+            .width(crate::members::width(&app.layout, &app.theme))
+            .height(Length::Fill),
+            app.ctx(),
+            yapfast_core::themes::package::art::ArtSurface::Members,
+        );
+        let list = crate::theme_art::outlined(
+            list,
+            app.ctx(),
+            yapfast_core::themes::layout::BorderPlace::Panes,
+            "members",
+            0.0,
+            1.0,
+            app.theme.outline,
+        );
+        iced::widget::stack![
+            body.width(Length::Fill).height(Length::Fill),
+            iced::widget::container(list)
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .align_x(if members_left {
+                    Alignment::Start
+                } else {
+                    Alignment::End
+                })
+        ]
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .into()
+    } else {
+        // A plugin's folded member list, unrolled over the chat from the
+        // right edge, with the theme's shadow.
+        match app.layout.folds.members.as_ref() {
+            Some(fold)
+                if fold.overlays()
+                    && crate::header::members_shown(app)
+                    && members_side == MembersSide::Right =>
+            {
+                let list = crate::pane_fold::unrolled(
+                    app.ctx(),
+                    crate::members::unrolled_view(&app.roster, app.ctx()),
+                    crate::pane_fold::Pane::Members,
+                    crate::members::width(&app.layout, &app.theme),
+                );
+                iced::widget::stack![
+                    body.width(Length::Fill).height(Length::Fill),
+                    iced::widget::container(list)
+                        .width(Length::Fill)
+                        .height(Length::Fill)
+                        .align_x(Alignment::End)
+                ]
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .into()
+            }
+            _ => body.width(Length::Fill).height(Length::Fill).into(),
         }
-        _ => body.width(Length::Fill).height(Length::Fill).into(),
     };
     whole = whole.push(body);
     if let Some(tabs) = plugin_tabs(app, false) {
