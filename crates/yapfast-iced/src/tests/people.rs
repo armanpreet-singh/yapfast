@@ -1127,6 +1127,40 @@ fn a_hidden_member_list_keeps_no_lines_and_builds_them_again_when_shown() {
 }
 
 #[test]
+fn the_member_list_opens_over_the_chat_on_narrow_windows() {
+    let (mut app, _folder) = preview();
+    app.window = iced::Size::new(900.0, 760.0);
+    app.shell.frame = iced::Size::new(900.0, 760.0);
+    app.show_roster(false);
+
+    assert!(crate::header::members_narrow(&app));
+    assert!(crate::header::members_shown(&app));
+    assert_eq!(crate::members::docked_width(&app), 56.0);
+
+    // Hovering the strip opens the full list without changing its docked
+    // width, leaving the conversation its remaining space.
+    let _ = app.update(Message::Members(crate::members::Event::Collapsed(true)));
+    assert!(app.roster.collapsed_open);
+    assert_eq!(crate::members::docked_width(&app), 56.0);
+
+    let mut ui = Simulator::with_size(Default::default(), app.shell.frame, app.view());
+    let member = ui.find(
+        |candidate: iced_test::selector::Candidate<'_>| match candidate {
+            iced_test::selector::Candidate::Text {
+                content: "Riley",
+                visible_bounds: Some(bounds),
+                ..
+            } if bounds.x > 600.0 => Some(bounds),
+            _ => None,
+        },
+    );
+    assert!(member.is_some(), "the full member list overlays the chat");
+
+    let _ = app.update(Message::Members(crate::members::Event::Collapsed(false)));
+    assert!(!app.roster.collapsed_open);
+}
+
+#[test]
 fn a_group_dm_lists_its_members() {
     let (mut app, _folder) = preview();
     change(&mut app, |state| {
