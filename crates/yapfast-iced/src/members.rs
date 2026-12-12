@@ -3309,22 +3309,27 @@ impl<'a> View<'a> {
     /// click's point is taken from.
     fn member_list_origin(self) -> Vector {
         let package = self.cx.themes.package_layout(&self.cx.look.theme.id);
+        let narrow_strip = self.cx.look.window.width < header::MEMBERS_MIN_WINDOW
+            && self.cx.layout.folds.members.is_none()
+            && !self.s.collapsed_open;
+        let pane_width = if narrow_strip {
+            56.0
+        } else {
+            width(self.cx.layout, self.cx.look.theme)
+        };
         let left = if package.and_then(|layout| layout.members)
             == Some(yapfast_core::themes::layout::MembersSide::Left)
         {
             crate::conversation::navigation_left_ctx(self.cx)
         } else {
             self.cx.look.window.width
-                - width(self.cx.layout, self.cx.look.theme)
+                - pane_width
                 - crate::conversation::right_rail(
                     package,
                     self.cx.themes.chrome(&self.cx.look.theme.id),
                 )
                 - self.cx.themes.glass_gap(&self.cx.look.theme.id)
         };
-        let narrow_strip = self.cx.look.window.width < header::MEMBERS_MIN_WINDOW
-            && self.cx.layout.folds.members.is_none()
-            && !self.s.collapsed_open;
         let activity = if narrow_strip
             || self
                 .cx
