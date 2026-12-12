@@ -420,9 +420,10 @@ pub fn lines_shown(app: &App) -> Vec<&MemberLine> {
     let strip = match app.layout.folds.members.as_ref() {
         Some(fold) => fold.folded(),
         None => {
-            package.and_then(|layout| layout.members)
-                == Some(yapfast_core::themes::layout::MembersSide::Collapsed)
-                && !app.roster.collapsed_open
+            !app.roster.collapsed_open
+                && (crate::header::members_narrow(app)
+                    || package.and_then(|layout| layout.members)
+                        == Some(yapfast_core::themes::layout::MembersSide::Collapsed))
         }
     };
     if strip {
@@ -940,9 +941,10 @@ pub(crate) fn rows_in_view(app: &App) -> Option<(usize, usize)> {
         return None;
     }
     let package = app.themes.package_layout(&app.theme.id);
-    if package.and_then(|layout| layout.members)
-        == Some(yapfast_core::themes::layout::MembersSide::Collapsed)
-        && !app.roster.collapsed_open
+    if !app.roster.collapsed_open
+        && (crate::header::members_narrow(app)
+            || package.and_then(|layout| layout.members)
+                == Some(yapfast_core::themes::layout::MembersSide::Collapsed))
     {
         let faces: Vec<usize> = lines
             .iter()
@@ -3320,11 +3322,15 @@ impl<'a> View<'a> {
                 )
                 - self.cx.themes.glass_gap(&self.cx.look.theme.id)
         };
-        let activity = if self
-            .cx
-            .themes
-            .member_rows(&self.cx.look.theme.id)
-            .is_some_and(|rows| !rows.activity)
+        let narrow_strip = self.cx.look.window.width < header::MEMBERS_MIN_WINDOW
+            && self.cx.layout.folds.members.is_none()
+            && !self.s.collapsed_open;
+        let activity = if narrow_strip
+            || self
+                .cx
+                .themes
+                .member_rows(&self.cx.look.theme.id)
+                .is_some_and(|rows| !rows.activity)
         {
             0.0
         } else {
