@@ -1068,6 +1068,18 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
             }
             Task::none()
         }
+        Event::Toggle if crate::header::members_narrow(app) => {
+            if app.roster.hidden {
+                // A list hidden before the window narrowed is shown as the
+                // full overlay on the first click.
+                app.roster.hidden = false;
+                app.roster.collapsed_open = true;
+                Task::batch([app.sync(), app.ask()])
+            } else {
+                app.roster.collapsed_open = !app.roster.collapsed_open;
+                app.ask()
+            }
+        }
         Event::Toggle => {
             app.roster.hidden = !app.roster.hidden;
             // Hidden, the list lets its lines and pictures go.
