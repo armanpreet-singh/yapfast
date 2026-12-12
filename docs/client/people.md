@@ -29,8 +29,9 @@ member list, the DMs, and the lists still to come build on it.
   keeps their row's place while it fades out, and the rows under it move
   up once it's gone, so no row slides under a fading one. Online and Do
   Not Disturb dots transition in colour and shape. On a window narrower than
-  1000 px, the list takes 56 px as an avatar strip; hovering it opens the
-  full list over the chat, leaving the conversation's width unchanged. Hidden
+  1000 px, the list takes 56 px as an avatar strip; hovering it or pressing
+  the header's member-list button opens the full list over the chat, leaving
+  the conversation's width unchanged. Hidden
   (its toggle off, a thread or search in its place), the list keeps no lines,
   cards or pictures and builds none as the roster changes; shown again, it's
   built as the roster is then.
