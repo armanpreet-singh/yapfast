@@ -231,6 +231,10 @@ pub fn members_shown(app: &App) -> bool {
         // A plugin may hide the pane (`ui.hide_parts` `members`).
         && !app.plugin_hides_pane(crate::app::HiddenPane::Members)
 }
+/// Whether the full member list is open, for the header button's label and ink.
+pub fn members_open(app: &App) -> bool {
+    members_shown(app) && (!members_narrow(app) || app.roster.collapsed_open)
+}
 
 /// Discord's small round dot between a name and its topic, with room
 /// either side.
