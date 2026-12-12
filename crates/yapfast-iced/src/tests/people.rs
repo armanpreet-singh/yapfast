@@ -1137,10 +1137,11 @@ fn the_member_list_opens_over_the_chat_on_narrow_windows() {
     assert!(crate::header::members_shown(&app));
     assert_eq!(crate::members::docked_width(&app), 56.0);
 
-    // Hovering the strip opens the full list without changing its docked
-    // width, leaving the conversation its remaining space.
-    let _ = app.update(Message::Members(crate::members::Event::Collapsed(true)));
+    // The header button opens the full list without hiding the strip or
+    // taking its full width from the conversation.
+    let _ = app.update(Message::Members(crate::members::Event::Toggle));
     assert!(app.roster.collapsed_open);
+    assert!(!app.roster.hidden);
     assert_eq!(crate::members::docked_width(&app), 56.0);
 
     let mut ui = Simulator::with_size(Default::default(), app.shell.frame, app.view());
@@ -1156,6 +1157,11 @@ fn the_member_list_opens_over_the_chat_on_narrow_windows() {
     );
     assert!(member.is_some(), "the full member list overlays the chat");
 
+    // The same header button closes it; hovering the strip also opens it.
+    let _ = app.update(Message::Members(crate::members::Event::Toggle));
+    assert!(!app.roster.collapsed_open);
+    let _ = app.update(Message::Members(crate::members::Event::Collapsed(true)));
+    assert!(app.roster.collapsed_open);
     let _ = app.update(Message::Members(crate::members::Event::Collapsed(false)));
     assert!(!app.roster.collapsed_open);
 }
