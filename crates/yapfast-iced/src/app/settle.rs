@@ -83,7 +83,7 @@ impl App {
             browse_filter: &self.sidebar.browse_filter,
             aside_width: crate::thread::aside_width(self),
             open: crate::ctx::Open {
-                members: crate::header::members_shown(self),
+                members: crate::header::members_open(self),
                 aside: crate::thread::aside_shown(self),
                 header_tools: crate::window_bar::header_tools(self),
             },
