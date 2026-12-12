@@ -247,6 +247,30 @@ pub fn unrolled_view<'a>(roster: &'a Roster, cx: Ctx<'a>) -> Element<'a, Message
     .members_view()
 }
 
+/// The narrow-window avatar strip, which opens the full list on hover.
+pub fn narrow_strip_view<'a>(roster: &'a Roster, cx: Ctx<'a>) -> Element<'a, Message> {
+    View {
+        s: roster,
+        cx,
+        full: false,
+    }
+    .collapsed_view(56.0)
+}
+
+/// The full member list drawn over the chat while its narrow-window strip
+/// is hovered. Leaving it closes the overlay.
+pub fn narrow_overlay_view<'a>(roster: &'a Roster, cx: Ctx<'a>) -> Element<'a, Message> {
+    let list = View {
+        s: roster,
+        cx,
+        full: true,
+    }
+    .members_view();
+    mouse_area(list)
+        .on_exit(Message::Members(Event::Collapsed(false)))
+        .into()
+}
+
 /// The member list's view: the roster and the view context, and whether it
 /// is the whole list a plugin's fold unrolled over the chat.
 #[derive(Clone, Copy)]
@@ -522,6 +546,11 @@ pub fn width(layout: &crate::layout::Layout, theme: &crate::theme::Theme) -> f32
 }
 
 pub fn docked_width(app: &App) -> f32 {
+    // On a narrow window, only the avatar strip takes room beside the chat.
+    // Its full list is drawn over the chat while the pointer is on it.
+    if crate::header::members_narrow(app) {
+        return 56.0;
+    }
     // A plugin's fold: its column of faces, unless pinned or unrolled into
     // its room.
     if let Some(fold) = app.layout.folds.members.as_ref() {
