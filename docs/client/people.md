@@ -28,9 +28,12 @@ member list, the DMs, and the lists still to come build on it.
   roster changes (Discord's list has no such fade). Someone who left
   keeps their row's place while it fades out, and the rows under it move
   up once it's gone, so no row slides under a fading one. Online and Do
-  Not Disturb dots transition in colour and shape. Hidden (its toggle off, a thread or search in its place), the
-  list keeps no lines, cards or pictures and builds none as the roster
-  changes; shown again, it's built as the roster is then.
+  Not Disturb dots transition in colour and shape. On a window narrower than
+  1000 px, the list takes 56 px as an avatar strip; hovering it opens the
+  full list over the chat, leaving the conversation's width unchanged. Hidden
+  (its toggle off, a thread or search in its place), the list keeps no lines,
+  cards or pictures and builds none as the roster changes; shown again, it's
+  built as the roster is then.
 - A DM's row (`sidebar/dms.rs`) shows the person's face (or for a group DM
   without a custom icon, Discord's coloured group-people placeholder for two
   members or two overlapping circular member avatars with a cutout for more, and
